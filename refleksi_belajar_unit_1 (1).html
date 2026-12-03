@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refleksi Belajar Unit 1</title>
+  <style>
+    :root {
+      --bg-sky: #dff1fd;
+      --card-cream: #fff5d9;
+      --card-cream-border: #f0d37d;
+      --text-dark: #1c2b4b;
+      --text-muted: #4b5e80;
+      --input-focus: #2563eb;
+      --circle-pen: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-sky);
+      color: var(--text-dark);
+      font-family: 'Inter', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .worksheet {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    .instruction {
+      font-size: clamp(1.08rem, 2.3vw, 1.35rem);
+      font-weight: 600;
+      margin: 0 0 16px 4px;
+      color: var(--text-dark);
+      text-align: center;
+    }
+
+    /* Kotak kuning untuk 3 wajah */
+    .mood-box {
+      background-color: var(--card-cream);
+      border: 2px solid var(--card-cream-border);
+      border-radius: 18px;
+      padding: 24px 24px 20px;
+      margin: 0 auto 22px;
+      max-width: 720px;
+      box-shadow: 0 4px 14px rgba(28, 43, 75, 0.06);
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    .mood-option {
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 12px 10px 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 195px;
+      transition: transform 0.18s ease, background-color 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+      font-family: inherit;
+      color: var(--text-dark);
+    }
+
+    .mood-option:hover {
+      background-color: rgba(255, 255, 255, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .mood-option:focus-visible {
+      outline: 3px solid var(--input-focus);
+      outline-offset: 2px;
+    }
+
+    .face-wrap {
+      position: relative;
+      width: 106px;
+      height: 106px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .face-svg {
+      width: 86px;
+      height: 86px;
+      display: block;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mood-option.selected .face-svg {
+      transform: scale(1.06);
+    }
+
+    /* Lingkaran pena tangan saat diklik */
+    .circle-overlay {
+      position: absolute;
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .circle-path {
+      fill: none;
+      stroke: var(--circle-pen);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 360;
+      stroke-dashoffset: 360;
+      opacity: 0;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+    }
+
+    .mood-option.selected .circle-path {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+
+    .mood-label {
+      font-size: clamp(0.92rem, 1.8vw, 1.05rem);
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-dark);
+      transition: color 0.18s ease;
+    }
+
+    .mood-option.selected .mood-label {
+      color: var(--circle-pen);
+    }
+
+    /* Kartu pesan motivasi setelah melingkari */
+    .feedback-card {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      border-radius: 16px;
+      background-color: #ffffff;
+      border: 2px solid #bfdbfe;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(28, 43, 75, 0.05);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .feedback-card.mood-paham {
+      background-color: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    .feedback-card.mood-hampir {
+      background-color: #fefce8;
+      border-color: #fde047;
+    }
+
+    .feedback-card.mood-belajar_lagi {
+      background-color: #fff7ed;
+      border-color: #fdba74;
+    }
+
+    .feedback-title {
+      margin: 0 0 6px;
+      font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .feedback-card.mood-paham .feedback-title {
+      color: #15803d;
+    }
+
+    .feedback-card.mood-hampir .feedback-title {
+      color: #a16207;
+    }
+
+    .feedback-card.mood-belajar_lagi .feedback-title {
+      color: #c2410c;
+    }
+
+    .feedback-message {
+      margin: 0;
+      font-size: clamp(0.95rem, 1.9vw, 1.08rem);
+      color: var(--text-dark);
+    }
+
+    .feedback-placeholder {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-reset {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 20px;
+      background-color: #ffffff;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-reset:hover {
+      background-color: #f8fafc;
+    }
+
+    .btn-reset:active {
+      transform: scale(0.98);
+    }
+
+    @media (max-width: 600px) {
+      .mood-box {
+        padding: 16px 10px;
+      }
+
+      .mood-grid {
+        gap: 6px;
+      }
+
+      .face-wrap {
+        width: 82px;
+        height: 82px;
+      }
+
+      .face-svg {
+        width: 68px;
+        height: 68px;
+      }
+
+      .feedback-card {
+        padding: 16px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="worksheet">
+    <p class="instruction">Lingkari wajah yang sesuai dengan perasaanmu setelah belajar Unit 1.</p>
+
+    <section class="mood-box" aria-label="Pilihan perasaan setelah belajar Unit 1">
+      <div class="mood-grid" role="radiogroup" aria-label="Perasaan setelah belajar Unit 1">
+        <!-- Wajah 1: Aku paham! -->
+        <button type="button" class="mood-option" role="radio" aria-checked="false" data-mood="paham">
+          <span class="face-wrap">
+            <svg class="face-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="#2DBE60" stroke="#1F8B46" stroke-width="4" />
+              <circle cx="35" cy="39" r="5.5" fill="#1C2B4B" />
+              <circle cx="36.8" cy="37.2" r="1.7" fill="#FFFFFF" />
+              <circle cx="65" cy="39" r="5.5" fill="#1C2B4B" />
+              <circle cx="66.8" cy="37.2" r="1.7" fill="#FFFFFF" />
+              <path d="M 31 58 Q 50 76 69 58" fill="none" stroke="#1C2B4B" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+            <svg class="circle-overlay" viewBox="0 0 112 112" aria-hidden="true">
+              <path class="circle-path" d="M 56 6 C 87 4, 107 26, 106 56 C 105 87, 83 107, 54 106 C 23 105, 5 83, 6 54 C 7 25, 29 7, 60 8" />
+            </svg>
+          </span>
+          <span class="mood-label">Aku paham!</span>
+        </button>
+
+        <!-- Wajah 2: Aku hampir paham -->
+        <button type="button" class="mood-option" role="radio" aria-checked="false" data-mood="hampir">
+          <span class="face-wrap">
+            <svg class="face-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="#F7C93B" stroke="#C7981A" stroke-width="4" />
+              <circle cx="35" cy="39" r="5.5" fill="#1C2B4B" />
+              <circle cx="36.8" cy="37.2" r="1.7" fill="#FFFFFF" />
+              <circle cx="65" cy="39" r="5.5" fill="#1C2B4B" />
+              <circle cx="66.8" cy="37.2" r="1.7" fill="#FFFFFF" />
+              <line x1="33" y1="63" x2="67" y2="63" stroke="#1C2B4B" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+            <svg class="circle-overlay" viewBox="0 0 112 112" aria-hidden="true">
+              <path class="circle-path" d="M 56 6 C 87 4, 107 26, 106 56 C 105 87, 83 107, 54 106 C 23 105, 5 83, 6 54 C 7 25, 29 7, 60 8" />
+            </svg>
+          </span>
+          <span class="mood-label">Aku hampir paham</span>
+        </button>
+
+        <!-- Wajah 3: Aku perlu belajar lagi -->
+        <button type="button" class="mood-option" role="radio" aria-checked="false" data-mood="belajar_lagi">
+          <span class="face-wrap">
+            <svg class="face-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="#F09242" stroke="#C26B22" stroke-width="4" />
+              <circle cx="35" cy="39" r="5.5" fill="#1C2B4B" />
+              <circle cx="36.8" cy="37.2" r="1.7" fill="#FFFFFF" />
+              <circle cx="65" cy="39" r="5.5" fill="#1C2B4B" />
+              <circle cx="66.8" cy="37.2" r="1.7" fill="#FFFFFF" />
+              <path d="M 32 68 Q 50 53 68 68" fill="none" stroke="#1C2B4B" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+            <svg class="circle-overlay" viewBox="0 0 112 112" aria-hidden="true">
+              <path class="circle-path" d="M 56 6 C 87 4, 107 26, 106 56 C 105 87, 83 107, 54 106 C 23 105, 5 83, 6 54 C 7 25, 29 7, 60 8" />
+            </svg>
+          </span>
+          <span class="mood-label">Aku perlu belajar lagi</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="feedbackCard" class="feedback-card" aria-live="polite">
+      <p class="feedback-placeholder">Klik salah satu wajah di atas untuk melingkari perasaanmu.</p>
+    </section>
+
+    <div class="actions">
+      <button type="button" id="resetBtn" class="btn-reset">Ulangi Pilihan</button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'refleksi_unit_1_mood_v2';
+      const FEEDBACK_MAP = {
+        paham: {
+          title: 'Hebat! 🌟',
+          message: 'Kamu sudah memahami materi Unit 1 dengan sangat baik. Pertahankan terus semangat belajarmu!'
+        },
+        hampir: {
+          title: 'Bagus, sedikit lagi! 💪',
+          message: 'Kamu hampir paham! Yuk, baca kembali bagian yang masih membuatmu ragu agar makin mantap.'
+        },
+        belajar_lagi: {
+          title: 'Lebih giat belajar lagi, ya! 📚',
+          message: 'Tidak apa-apa, terus berusaha! Pelajari ulang materi Unit 1 pelan-pelan dan jangan ragu bertanya kepada guru.'
+        }
+      };
+
+      const moodButtons = Array.from(document.querySelectorAll('.mood-option'));
+      const feedbackCard = document.getElementById('feedbackCard');
+      const resetBtn = document.getElementById('resetBtn');
+
+      let selectedMood = '';
+
+      function updateUI() {
+        moodButtons.forEach((btn) => {
+          const isMatch = btn.dataset.mood === selectedMood;
+          btn.classList.toggle('selected', isMatch);
+          btn.setAttribute('aria-checked', isMatch ? 'true' : 'false');
+        });
+
+        feedbackCard.className = 'feedback-card';
+        const info = FEEDBACK_MAP[selectedMood];
+        if (info) {
+          feedbackCard.classList.add('mood-' + selectedMood);
+          feedbackCard.innerHTML = '';
+
+          const titleEl = document.createElement('h2');
+          titleEl.className = 'feedback-title';
+          titleEl.textContent = info.title;
+
+          const msgEl = document.createElement('p');
+          msgEl.className = 'feedback-message';
+          msgEl.textContent = info.message;
+
+          feedbackCard.appendChild(titleEl);
+          feedbackCard.appendChild(msgEl);
+        } else {
+          feedbackCard.innerHTML = '<p class="feedback-placeholder">Klik salah satu wajah di atas untuk melingkari perasaanmu.</p>';
+        }
+      }
+
+      function saveMood() {
+        try {
+          if (selectedMood) {
+            localStorage.setItem(STORAGE_KEY, selectedMood);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (err) {
+          // Abaikan jika penyimpanan lokal dibatasi
+        }
+      }
+
+      function loadMood() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved && FEEDBACK_MAP[saved]) {
+            selectedMood = saved;
+          }
+        } catch (err) {
+          // Abaikan jika gagal membaca penyimpanan lokal
+        }
+        updateUI();
+      }
+
+      moodButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const clickedMood = btn.dataset.mood;
+          selectedMood = selectedMood === clickedMood ? '' : clickedMood;
+          updateUI();
+          saveMood();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        selectedMood = '';
+        updateUI();
+        saveMood();
+      });
+
+      loadMood();
+    })();
+  </script>
+</body>
+</html>
